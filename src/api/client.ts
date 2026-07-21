@@ -1,4 +1,11 @@
-import type { CategoryAnalytics, Expense, ExpenseFormValues, ExpenseSummary } from "../types/expense";
+import type {
+  CategoryAnalytics,
+  CategoryKeywordRule,
+  CategorySettings,
+  Expense,
+  ExpenseFormValues,
+  ExpenseSummary,
+} from "../types/expense";
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000/v1";
 
@@ -93,6 +100,26 @@ export const getCurrentMonthSummary = (params?: ExpenseQueryParams): Promise<Exp
 
 export const getCategoryAnalytics = (params?: ExpenseQueryParams): Promise<CategoryAnalytics> => {
   return requestJson<CategoryAnalytics>(`/expenses/analytics/categories${buildQueryString(params)}`);
+};
+
+export const getCategories = (): Promise<CategorySettings> => {
+  return requestJson<CategorySettings>("/categories");
+};
+
+export const saveCategoryKeywords = (category: string, keywords: string[]): Promise<{
+  categories: string[];
+  rule: CategoryKeywordRule;
+}> => {
+  return requestJson<{ categories: string[]; rule: CategoryKeywordRule }>("/categories", {
+    method: "POST",
+    body: JSON.stringify({ category, keywords }),
+  });
+};
+
+export const deleteCategoryKeywords = async (category: string): Promise<void> => {
+  await requestJson<unknown>(`/categories/${encodeURIComponent(category)}`, {
+    method: "DELETE",
+  });
 };
 
 export const getCriptoDollarRate = (): Promise<DollarRate> => {

@@ -298,6 +298,63 @@ h2 {
   background: #ffffff;
 }
 
+.category-manager {
+  margin-bottom: 22px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.category-manager .notice {
+  margin: 14px 18px 0;
+}
+
+.category-form {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.7fr) minmax(260px, 1.3fr) auto;
+  gap: 14px;
+  align-items: end;
+  padding: 18px;
+}
+
+.category-keywords-field {
+  min-width: 0;
+}
+
+.keyword-rules {
+  display: grid;
+  gap: 10px;
+  padding: 0 18px 18px;
+}
+
+.keyword-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid #e1e8ef;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.keyword-rule strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #31465a;
+}
+
+.keyword-rule p {
+  margin: 0;
+  color: #60758a;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.compact-empty {
+  margin-bottom: 0;
+}
+
 .charts-section {
   border: 1px solid #d9e2ec;
   border-radius: 8px;
@@ -543,6 +600,10 @@ tbody tr:last-child td {
   .analytics-filters {
     width: 100%;
   }
+
+  .category-form {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
@@ -575,6 +636,10 @@ tbody tr:last-child td {
 
   .analytics-filters,
   .chart-content {
+    grid-template-columns: 1fr;
+  }
+
+  .keyword-rule {
     grid-template-columns: 1fr;
   }
 

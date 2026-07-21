@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { expenseCategories, type Expense, type ExpenseFormValues } from "../types/expense";
+import type { Expense, ExpenseFormValues } from "../types/expense";
 
 const dateFormatter = new Intl.DateTimeFormat("es-AR", {
   day: "2-digit",
@@ -19,6 +19,7 @@ const overscanRowCount = 4;
 const virtualTableHeight = rowHeight * visibleRowCount;
 
 interface ExpensesTableProps {
+  categories: string[];
   expenses: Expense[];
   deletingExpenseId: string | null;
   isSaving: boolean;
@@ -35,6 +36,7 @@ const getExpenseFormValues = (expense: Expense): ExpenseFormValues => ({
 
 export const ExpensesTable = ({
   deletingExpenseId,
+  categories,
   expenses,
   isSaving,
   onAdd,
@@ -111,6 +113,10 @@ export const ExpensesTable = ({
 
                 {visibleExpenses.map((expense) => {
                   const isEditing = editingExpenseId === expense.id && editValues;
+                  const categoryOptions =
+                    isEditing && !categories.includes(editValues.category)
+                      ? [editValues.category, ...categories]
+                      : categories;
 
                   return (
                     <tr className={isEditing ? "expense-row expense-row-editing" : "expense-row"} key={expense.id}>
@@ -146,7 +152,7 @@ export const ExpensesTable = ({
                               )
                             }
                           >
-                            {expenseCategories.map((category) => (
+                            {categoryOptions.map((category) => (
                               <option key={category} value={category}>
                                 {category}
                               </option>

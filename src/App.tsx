@@ -4,11 +4,13 @@ import {
   DashboardFilters,
   type DashboardFilterState,
 } from "./components/DashboardFilters";
+import { CategoryManager } from "./components/CategoryManager";
 import { ExpenseEditor } from "./components/ExpenseEditor";
 import { ExpensesTable } from "./components/ExpensesTable";
 import { SummaryCards } from "./components/SummaryCards";
 import { createExpense, deleteExpense, updateExpense } from "./api/client";
 import { useExpensesDashboard } from "./api/useExpensesDashboard";
+import { useCategories } from "./api/useCategories";
 import { useDolarRate } from "./api/useDolarRate";
 import type { ExpenseQueryParams } from "./api/client";
 import type { Expense, ExpenseFormValues } from "./types/expense";
@@ -150,6 +152,7 @@ export const App = () => {
     usingMockData,
   } = useExpensesDashboard(queryParams);
   const dolarRate = useDolarRate();
+  const categories = useCategories();
 
   const saveNewExpense = async (values: ExpenseFormValues): Promise<void> => {
     setSavingExpense(true);
@@ -235,7 +238,15 @@ export const App = () => {
 
           <DashboardFilters filters={filters} onChange={setFilters} />
           <SummaryCards summary={summary} dolarRate={dolarRate} />
+          <CategoryManager
+            error={categories.error}
+            isLoading={categories.isLoading}
+            onDelete={categories.deleteCategory}
+            onSave={categories.saveCategory}
+            rules={categories.rules}
+          />
           <ExpensesTable
+            categories={categories.categories}
             deletingExpenseId={deletingExpenseId}
             expenses={expenses}
             isSaving={savingExpense}
@@ -256,6 +267,7 @@ export const App = () => {
                 onMouseDown={(event) => event.stopPropagation()}
               >
               <ExpenseEditor
+                categories={categories.categories}
                 expense={null}
                 isSaving={savingExpense}
                 onCancel={() => setIsAddingExpense(false)}
