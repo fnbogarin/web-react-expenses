@@ -1,6 +1,6 @@
 import type { CategoryAnalytics } from "../types/expense";
 
-const colors = ["#287db5", "#21a179", "#e09b38", "#9b6cc4", "#dc6b75", "#4a9fbb", "#74839a"];
+const colors = ["#356ca8", "#0b887d", "#d7952d", "#8353ad", "#a34d58", "#4a9fbb", "#60747b"];
 const circumference = 2 * Math.PI * 40;
 const moneyFormatter = new Intl.NumberFormat("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
