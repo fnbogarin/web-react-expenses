@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { expenseCategories, type Expense, type ExpenseFormValues } from "../types/expense";
+import type { Expense, ExpenseFormValues } from "../types/expense";
 
 interface ExpenseEditorProps {
+  categories: string[];
   expense: Expense | null;
   isSaving: boolean;
   onCancel: () => void;
@@ -15,10 +16,11 @@ const getInitialValues = (expense: Expense | null): ExpenseFormValues => ({
   category: expense?.category ?? "other",
 });
 
-export const ExpenseEditor = ({ expense, isSaving, onCancel, onSave }: ExpenseEditorProps) => {
+export const ExpenseEditor = ({ categories, expense, isSaving, onCancel, onSave }: ExpenseEditorProps) => {
   const [values, setValues] = useState<ExpenseFormValues>(() => getInitialValues(expense));
   const [amountValue, setAmountValue] = useState(() => String(expense?.amount ?? ""));
   const isEditing = Boolean(expense);
+  const categoryOptions = categories.includes(values.category) ? categories : [values.category, ...categories];
 
   useEffect(() => {
     setValues(getInitialValues(expense));
@@ -98,7 +100,7 @@ export const ExpenseEditor = ({ expense, isSaving, onCancel, onSave }: ExpenseEd
               }))
             }
           >
-            {expenseCategories.map((category) => (
+            {categoryOptions.map((category) => (
               <option key={category} value={category}>
                 {category}
               </option>

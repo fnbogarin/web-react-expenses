@@ -7,8 +7,10 @@ import {
 import { ExpenseEditor } from "./components/ExpenseEditor";
 import { ExpensesTable } from "./components/ExpensesTable";
 import { SummaryCards } from "./components/SummaryCards";
+import { SpendingInsights } from "./components/SpendingInsights";
 import { createExpense, deleteExpense, updateExpense } from "./api/client";
 import { useExpensesDashboard } from "./api/useExpensesDashboard";
+import { useCategories } from "./api/useCategories";
 import { useDolarRate } from "./api/useDolarRate";
 import type { ExpenseQueryParams } from "./api/client";
 import type { Expense, ExpenseFormValues } from "./types/expense";
@@ -150,6 +152,7 @@ export const App = () => {
     usingMockData,
   } = useExpensesDashboard(queryParams);
   const dolarRate = useDolarRate();
+  const categories = useCategories();
 
   const saveNewExpense = async (values: ExpenseFormValues): Promise<void> => {
     setSavingExpense(true);
@@ -205,16 +208,41 @@ export const App = () => {
   };
 
   return (
-    <main className="app-shell">
+    <main className="app-frame">
+      <aside className="app-sidebar" aria-label="Primary navigation">
+        <div className="brand-block">
+          <strong>Expense Bot</strong>
+          <span>Personal finances</span>
+        </div>
+
+        <nav className="sidebar-nav">
+          <a className="sidebar-link sidebar-link-active" href={`${import.meta.env.BASE_URL}`}>
+            Expenses
+          </a>
+          <a className="sidebar-link" href={`${import.meta.env.BASE_URL}analytics`}>
+            Analytics
+          </a>
+          <a className="sidebar-link" href={`${import.meta.env.BASE_URL}categories`}>
+            Categories &amp; rules
+          </a>
+        </nav>
+
+        <div className="sidebar-connection">
+          <strong>{usingMockData ? "API unavailable" : "API connected"}</strong>
+          <span>{usingMockData ? "Fallback data" : "Live data"}</span>
+        </div>
+      </aside>
+
+      <section className="app-content">
       <header className="app-header">
         <div>
-          <p className="eyebrow">Expense Bot</p>
-          <h1>Expenses dashboard</h1>
-          <a className="ghost-button analytics-link" href={`${import.meta.env.BASE_URL}analytics`}>Analytics</a>
+          <p className="eyebrow">Monthly overview</p>
+          <h1>Expenses</h1>
+          <p className="page-subtitle">Review and manage your monthly spending</p>
         </div>
-        <span className={usingMockData ? "status status-warning" : "status"}>
-          {usingMockData ? "Mock data" : "Live API"}
-        </span>
+        <button className="primary-button header-add-button" type="button" onClick={() => setIsAddingExpense(true)}>
+          Add expense
+        </button>
       </header>
 
       {isLoading ? (
@@ -233,18 +261,23 @@ export const App = () => {
             </section>
           ) : null}
 
-          <DashboardFilters filters={filters} onChange={setFilters} />
+          <DashboardFilters filters={filters} onChange={setFilters} showSearch={false} />
           <SummaryCards summary={summary} dolarRate={dolarRate} />
-          <ExpensesTable
-            deletingExpenseId={deletingExpenseId}
-            expenses={expenses}
-            isSaving={savingExpense}
-            onAdd={() => setIsAddingExpense(true)}
-            onDelete={(expense) => {
-              void removeExpense(expense);
-            }}
-            onSaveEdit={saveExistingExpense}
-          />
+          <div className="dashboard-workspace">
+            <ExpensesTable
+              categories={categories.categories}
+              deletingExpenseId={deletingExpenseId}
+              expenses={expenses}
+              isSaving={savingExpense}
+              search={filters.search}
+              onSearchChange={(search) => setFilters((currentFilters) => ({ ...currentFilters, search }))}
+              onDelete={(expense) => {
+                void removeExpense(expense);
+              }}
+              onSaveEdit={saveExistingExpense}
+            />
+            <SpendingInsights expenses={expenses} dolarRate={dolarRate.value} />
+          </div>
 
           {isAddingExpense ? (
             <div className="modal-backdrop" role="presentation" onMouseDown={() => setIsAddingExpense(false)}>
@@ -256,6 +289,7 @@ export const App = () => {
                 onMouseDown={(event) => event.stopPropagation()}
               >
               <ExpenseEditor
+                categories={categories.categories}
                 expense={null}
                 isSaving={savingExpense}
                 onCancel={() => setIsAddingExpense(false)}
@@ -266,6 +300,7 @@ export const App = () => {
           ) : null}
         </>
       )}
+      </section>
     </main>
   );
 };

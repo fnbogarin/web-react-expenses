@@ -1,17 +1,4 @@
-export type ExpenseCategory =
-  | "groceries"
-  | "dining"
-  | "delivery"
-  | "fuel"
-  | "transport"
-  | "health"
-  | "services"
-  | "construction"
-  | "kiosk"
-  | "family"
-  | "debt_payments"
-  | "fees"
-  | "other";
+export type ExpenseCategory = string;
 
 export const expenseCategories: ExpenseCategory[] = [
   "groceries",
@@ -61,4 +48,15 @@ export interface CategoryAnalytics {
     total: number;
     percentage: number;
   }>;
+}
+
+export interface CategoryKeywordRule {
+  category: ExpenseCategory;
+  keywords: string[];
+  source: "built-in" | "custom";
+}
+
+export interface CategorySettings {
+  categories: ExpenseCategory[];
+  rules: CategoryKeywordRule[];
 }

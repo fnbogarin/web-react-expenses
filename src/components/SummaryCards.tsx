@@ -17,15 +17,8 @@ interface SummaryCardsProps {
 }
 
 const getRateLabel = (dolarRate: SummaryCardsProps["dolarRate"]): string => {
-  if (dolarRate.isLoading) {
-    return `USD rate: ${moneyFormatter.format(dolarRate.value)} ARS, updating...`;
-  }
-
-  if (dolarRate.error) {
-    return `USD rate: ${moneyFormatter.format(dolarRate.value)} ARS fallback`;
-  }
-
-  return `USD rate: ${moneyFormatter.format(dolarRate.value)} ARS`;
+  const suffix = dolarRate.isLoading ? ", updating..." : dolarRate.error ? " fallback" : "";
+  return `ARS ${moneyFormatter.format(dolarRate.value)} / USD${suffix}`;
 };
 
 export const SummaryCards = ({ summary, dolarRate }: SummaryCardsProps) => {
@@ -36,33 +29,27 @@ export const SummaryCards = ({ summary, dolarRate }: SummaryCardsProps) => {
 
   return (
     <section className="summary-grid" aria-label="Monthly summary">
-      <article className="metric-card">
-        <span className="metric-label">Current period</span>
-        <strong className="metric-value">{summary.monthLabel}</strong>
-      </article>
-
-      <article className="metric-card">
-        <span className="metric-label">Expenses</span>
-        <strong className="metric-value">{summary.totalCount}</strong>
-      </article>
-
       <article className="metric-card metric-card-total">
-        <span className="metric-label">Total ARS + USD</span>
-        <strong className="metric-value">
-          ARS {moneyFormatter.format(totalInArs)}
-        </strong>
-        <span className="metric-note">USD {moneyFormatter.format(totalInUsd)}</span>
-        <span className="metric-note">{getRateLabel(dolarRate)}</span>
+        <span className="metric-label">Total spending</span>
+        <strong className="metric-value">ARS {moneyFormatter.format(totalInArs)}</strong>
+        <span className="metric-note">USD equivalent: {moneyFormatter.format(totalInUsd)}</span>
+        <span className="metric-note">FX: {getRateLabel(dolarRate)}</span>
       </article>
-
-      {summary.totalsByCurrency.map((total) => (
-        <article className="metric-card" key={total.currency}>
-          <span className="metric-label">Total {total.currency}</span>
-          <strong className="metric-value">
-            {total.currency} {moneyFormatter.format(total.total)}
-          </strong>
-        </article>
-      ))}
+      <article className="metric-card">
+        <span className="metric-label">Spent in ARS</span>
+        <strong className="metric-value">{moneyFormatter.format(arsTotal)}</strong>
+        <span className="metric-note">Original currency</span>
+      </article>
+      <article className="metric-card">
+        <span className="metric-label">Spent in USD</span>
+        <strong className="metric-value">{moneyFormatter.format(usdTotal)}</strong>
+        <span className="metric-note">Original currency</span>
+      </article>
+      <article className="metric-card">
+        <span className="metric-label">Transactions</span>
+        <strong className="metric-value">{summary.totalCount}</strong>
+        <span className="metric-note">This period</span>
+      </article>
     </section>
   );
 };

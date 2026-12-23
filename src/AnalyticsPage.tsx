@@ -108,13 +108,31 @@ export const AnalyticsPage = () => {
   const { analytics, error, isLoading } = useCategoryAnalytics(query);
 
   return (
-    <main className="app-shell">
+    <main className="app-frame">
+      <aside className="app-sidebar" aria-label="Primary navigation">
+        <div className="brand-block">
+          <strong>Expense Bot</strong>
+          <span>Personal finances</span>
+        </div>
+        <nav className="sidebar-nav">
+          <a className="sidebar-link" href={`${import.meta.env.BASE_URL}`}>Expenses</a>
+          <a className="sidebar-link sidebar-link-active" href={`${import.meta.env.BASE_URL}analytics`}>Analytics</a>
+          <a className="sidebar-link" href={`${import.meta.env.BASE_URL}categories`}>Categories &amp; rules</a>
+        </nav>
+        <div className="sidebar-connection">
+          <strong>{error ? "API unavailable" : "API connected"}</strong>
+          <span>{error ? "Check the connection" : "Live data"}</span>
+        </div>
+      </aside>
+
+      <section className="app-content analytics-page">
       <header className="app-header">
         <div>
-          <p className="eyebrow">Expense Bot</p>
+          <p className="eyebrow">Spending overview</p>
           <h1>Analytics</h1>
+          <p className="page-subtitle">Understand where your money is going</p>
         </div>
-        <a className="ghost-button" href={import.meta.env.BASE_URL}>Back to dashboard</a>
+        <a className="ghost-button" href={import.meta.env.BASE_URL}>Back to expenses</a>
       </header>
 
       <DashboardFilters
@@ -128,6 +146,7 @@ export const AnalyticsPage = () => {
       {error ? <section className="notice" role="status">{error}</section> : null}
       {analytics && analytics.categories.length > 0 ? <CategoryCharts analytics={analytics} /> : null}
       {analytics && analytics.categories.length === 0 ? <section className="empty-state">No expenses in this date range.</section> : null}
+      </section>
     </main>
   );
 };
